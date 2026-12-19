@@ -36,7 +36,7 @@ function birthdayDiscount(birthDate: string | null | undefined): {
 export const Route = createFileRoute("/_authenticated/account")({
   head: () => ({
     meta: [
-      { title: "Goldoon" },
+      { title: "گلدون" },
       { name: "description", content: "نام، تاریخ تولد و شماره تماس خود را ویرایش کنید." },
     ],
   }),

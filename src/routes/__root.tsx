@@ -75,20 +75,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1" },
-      { title: "Goldoon" },
+      { title: "گلدون" },
       {
         name: "description",
         content: "مراقبت هوشمند از گیاهان با یادآور آبیاری و تشخیص با هوش مصنوعی.",
       },
       { name: "theme-color", content: "#F4F8F3" },
+      { name: "color-scheme", content: "light" },
       // Home-screen name and behavior when added on iPhone/Android
-      { name: "apple-mobile-web-app-title", content: "Goldoon" },
-      { name: "application-name", content: "Goldoon" },
+      { name: "apple-mobile-web-app-title", content: "گلدون" },
+      { name: "application-name", content: "گلدون" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { property: "og:image", content: "/icon-512.png?v=3" },
-      { property: "og:title", content: "Goldoon" },
+      { property: "og:title", content: "گلدون" },
       {
         property: "og:description",
         content: "مراقبت هوشمند از گیاهان با یادآور آبیاری و تشخیص با هوش مصنوعی.",

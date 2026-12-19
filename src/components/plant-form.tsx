@@ -1,7 +1,7 @@
 import { JalaliDateInput } from "@/components/jalali-date-input";
 import { useServerFn } from "@tanstack/react-start";
 import { Camera, Droplet, Minus, Plus, Sparkles } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Foliage } from "@/components/foliage";
@@ -72,11 +72,14 @@ export function PlantForm({
   const [loading, setLoading] = useState(false);
   const [suggesting, setSuggesting] = useState(false);
   const [suggestReason, setSuggestReason] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
 
   const matches = useMemo(() => (typing ? searchCatalog(index, name) : []), [typing, index, name]);
 
   const onNameChange = (value: string) => {
     setName(value);
+    if (value.trim()) setNameError(null);
     setTyping(true);
     setActive(-1);
     setFromCatalog(false);
@@ -154,6 +157,13 @@ export function PlantForm({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!name.trim()) {
+      setNameError("نام گیاه رو وارد کن");
+      nameRef.current?.focus();
+      nameRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    setNameError(null);
     setLoading(true);
     try {
       await onSubmit({
@@ -174,7 +184,7 @@ export function PlantForm({
   };
 
   return (
-    <form onSubmit={submit} className="space-y-3.5">
+    <form onSubmit={submit} noValidate className="space-y-3.5">
       <label className="block cursor-pointer">
         <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
         <div className="hero-sand relative grid h-[190px] place-items-center overflow-hidden rounded-[30px]">
@@ -195,10 +205,14 @@ export function PlantForm({
       </label>
 
       <div className="glass-card space-y-3.5 rounded-[30px] p-4">
-        <Field label="نام گیاه">
+        <Field label="نام گیاه" error={nameError} errorId="plant-name-error">
           <div className="relative">
             <input
+              ref={nameRef}
+              id="plant-name"
               required
+              aria-invalid={Boolean(nameError)}
+              aria-describedby={nameError ? "plant-name-error" : undefined}
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
               onKeyDown={onNameKeyDown}
@@ -208,7 +222,7 @@ export function PlantForm({
               role="combobox"
               aria-expanded={matches.length > 0}
               aria-autocomplete="list"
-              className={INPUT}
+              className={`${INPUT} ${nameError ? "border-destructive/60" : ""}`}
             />
             {matches.length > 0 && (
               <ul
@@ -374,11 +388,30 @@ function Choice({
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  error,
+  errorId,
+  children,
+}: {
+  label: string;
+  error?: string | null;
+  errorId?: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block">
       <span className="mb-2 block text-[13px] font-semibold">{label}</span>
       {children}
+      {error && (
+        <span
+          id={errorId}
+          role="alert"
+          className="mt-1.5 block text-xs font-medium text-destructive"
+        >
+          {error}
+        </span>
+      )}
     </label>
   );
 }

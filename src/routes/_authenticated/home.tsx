@@ -21,12 +21,13 @@ import { careStreak } from "@/lib/streak";
 import { HeroPlant, PlantIcon } from "@/components/flat-art";
 import { Foliage } from "@/components/foliage";
 import { SquareButton, BigStat } from "@/components/garden-ui";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { readNotifySettings } from "@/lib/notifications";
 
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({
     meta: [
-      { title: "Goldoon" },
+      { title: "گلدون" },
       { name: "description", content: "نمای کلی از گیاهان و نیازهای آبیاری امروز." },
     ],
   }),
@@ -101,6 +102,8 @@ function HomePage() {
   const maxCount = Math.max(3, ...week.map((w) => w.count));
 
   const water = useWaterAction();
+  const [notifyEnabled, setNotifyEnabled] = useState(true);
+  useEffect(() => setNotifyEnabled(readNotifySettings().enabled), []);
 
   return (
     <div className="px-4 pt-[18px]">
@@ -118,8 +121,19 @@ function HomePage() {
             <span className="text-xs font-medium text-muted-foreground">گیاه</span>
           </div>
         </div>
-        <SquareButton label="یادآورها" onClick={() => navigate({ to: "/reminders" })}>
+        <SquareButton
+          label={dueToday.length ? `یادآورها، ${toFa(dueToday.length)} گیاه منتظر آب` : "یادآورها"}
+          onClick={() => navigate({ to: "/reminders" })}
+        >
           <Bell className="size-5" />
+          {dueToday.length > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute -left-1 -top-1 grid min-w-5 place-items-center rounded-full bg-warn px-1 py-0.5 text-[10px] font-extrabold leading-none text-white fa-num"
+            >
+              {toFa(dueToday.length)}
+            </span>
+          )}
         </SquareButton>
       </header>
 
@@ -128,7 +142,7 @@ function HomePage() {
         <Foliage />
         <h1 className="relative text-[30px] font-extrabold leading-tight">سلام، {displayName}</h1>
         <p className="relative mt-1.5 max-w-[210px] text-[15px] leading-relaxed">
-          {isEmpty ? "باغچه‌ات هنوز خالیه؛ بیا اولین گیاهت رو بکاریم." : "گیاهانت منتظرتن!"}
+          {isEmpty ? "باغچه‌ات هنوز خالیه؛ بیا اولین گیاهت رو بکاریم." : "گیاه‌هات منتظرتن!"}
         </p>
         <div
           className={`absolute left-[18px] top-[22px] flex items-center gap-1.5 rounded-[18px] border border-white bg-white/70 px-3 py-2 text-lg font-extrabold backdrop-blur fa-num ${
@@ -191,6 +205,24 @@ function HomePage() {
           )}
         </div>
       </section>
+
+      {!isEmpty && dueToday.length > 0 && !notifyEnabled && (
+        <Link
+          to="/notifications"
+          className="mb-3.5 flex items-center gap-3 rounded-3xl border border-warn/40 bg-warn-soft p-3.5 text-right"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/80 text-warn-ink">
+            <Bell className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-warn-ink">یادآورها خاموشه</span>
+            <span className="mt-0.5 block text-xs leading-6 text-warn-ink">
+              {toFa(dueToday.length)} گیاه منتظر آبه؛ یادآور رو روشن کن تا دفعهٔ بعد خبرت کنیم.
+            </span>
+          </span>
+          <ChevronLeft className="size-5 shrink-0 text-warn-ink" />
+        </Link>
+      )}
 
       {isEmpty ? (
         <GettingStarted />
