@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthedLayout() {
   useWateringNotifier();
   return (
-    <div className="relative min-h-screen pb-[120px]">
+    <div className="relative min-h-screen pb-[calc(136px+env(safe-area-inset-bottom,0px))]">
       <Outlet />
       <BottomNav />
     </div>

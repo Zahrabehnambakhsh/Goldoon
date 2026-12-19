@@ -45,3 +45,12 @@ export function addressName(
 ): string {
   return profile?.display_name?.trim() || profile?.name?.trim() || fallback;
 }
+
+/** "09:00" -> "۹:۰۰ صبح" for display next to native time inputs. */
+export function faTime(time: string): string {
+  const [hRaw, mRaw] = time.split(":").map(Number);
+  if (!Number.isFinite(hRaw)) return toFa(time);
+  const period = hRaw < 12 ? "صبح" : hRaw < 18 ? "بعدازظهر" : "شب";
+  const h12 = hRaw % 12 === 0 ? 12 : hRaw % 12;
+  return `${toFa(h12)}:${toFa(String(mRaw || 0).padStart(2, "0"))} ${period}`;
+}

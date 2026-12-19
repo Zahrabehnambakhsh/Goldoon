@@ -14,7 +14,7 @@ export const Route = createFileRoute("/auth")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Goldoon" },
+      { title: "گلدون" },
       { name: "description", content: "وارد حساب کاربری خود شوید یا ثبت‌نام کنید." },
     ],
   }),
@@ -29,7 +29,7 @@ type Method = "email" | "phone";
 type View = "form" | "forgot" | "check-email";
 
 const INPUT =
-  "h-[52px] w-full rounded-2xl border border-transparent bg-[#EFF5F0] px-4 text-[15px] outline-none transition placeholder:text-[#98A69D] focus:border-primary/40 focus:bg-white focus:ring-4 focus:ring-primary/10";
+  "h-[52px] w-full rounded-2xl border border-transparent bg-[#EFF5F0] px-4 text-[15px] outline-none transition placeholder:text-[#728379] focus:border-primary/40 focus:bg-white focus:ring-4 focus:ring-primary/10";
 const PRIMARY =
   "flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-semibold text-primary-foreground shadow-[0_10px_24px_rgba(46,90,59,0.28)] transition hover:bg-brand-900 active:scale-[0.99] disabled:opacity-60";
 
@@ -66,6 +66,26 @@ function AuthPage() {
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const [checkEmailText, setCheckEmailText] = useState("");
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Returning from the Google sign-in page (browser Back) can restore this page
+  // from the back/forward cache with loading still on; reset it so the form is usable.
+  useEffect(() => {
+    const reset = () => setLoading(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  const setError = (field: string, message?: string) =>
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (message) next[field] = message;
+      else delete next[field];
+      return next;
+    });
+
+  const focusField = (id: string) => document.getElementById(id)?.focus();
+  const validEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
   // Phone OTP
   const [phoneInput, setPhoneInput] = useState("");
@@ -83,6 +103,16 @@ function AuthPage() {
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const next: Record<string, string> = {};
+    if (mode === "register" && !name.trim()) next.name = "نامت رو وارد کن";
+    if (!email.trim()) next.email = "ایمیلت رو وارد کن";
+    else if (!validEmail(email)) next.email = "ایمیل درست نیست؛ مثلاً you@example.com";
+    if (!pw) next.password = "رمز عبور رو وارد کن";
+    else if (mode === "register" && pw.length < 6)
+      next.password = "رمز عبور باید حداقل ۶ کاراکتر باشه";
+    setErrors(next);
+    const first = ["name", "email", "password"].find((f) => next[f]);
+    if (first) return focusField(`auth-${first}`);
     setLoading(true);
     setNeedsConfirm(false);
     try {
@@ -137,6 +167,14 @@ function AuthPage() {
 
   const sendReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim() || !validEmail(email)) {
+      setError(
+        "forgot-email",
+        !email.trim() ? "ایمیلت رو وارد کن" : "ایمیل درست نیست؛ مثلاً you@example.com",
+      );
+      return focusField("auth-forgot-email");
+    }
+    setError("forgot-email");
     setLoading(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -155,7 +193,11 @@ function AuthPage() {
   const sendCode = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const normalized = normalizeIranMobile(phoneInput);
-    if (!normalized) return toast.error("شمارهٔ موبایل درست نیست (مثلاً ۰۹۱۲۱۲۳۴۵۶۷)");
+    if (!normalized) {
+      setError("phone", "شمارهٔ موبایل درست نیست (مثلاً ۰۹۱۲۱۲۳۴۵۶۷)");
+      return focusField("auth-phone");
+    }
+    setError("phone");
     setLoading(true);
     try {
       const { error } = await supabase.auth.signInWithOtp({ phone: normalized });
@@ -175,7 +217,11 @@ function AuthPage() {
     e.preventDefault();
     if (!phone) return;
     const token = toEnglishDigits(code).replace(/\D/g, "");
-    if (token.length < 4) return toast.error("کد رو کامل وارد کن");
+    if (token.length < 4) {
+      setError("code", "کد رو کامل وارد کن");
+      return focusField("auth-code");
+    }
+    setError("code");
     setLoading(true);
     try {
       const { error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
@@ -221,7 +267,7 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen flex-col">
       {/* Hero */}
-      <section className="hero-sand relative h-[42vh] min-h-[280px] max-h-[380px] overflow-hidden rounded-b-[40px] border-x-0 border-t-0">
+      <section className="hero-sand relative h-[30dvh] min-h-[215px] max-h-[300px] overflow-hidden rounded-b-[40px] border-x-0 border-t-0 sm:h-[38dvh] sm:max-h-[360px]">
         <Foliage />
         <div className="absolute right-5 top-5 flex items-center gap-2 rounded-full border border-white bg-white/70 py-1.5 pe-4 ps-1.5 backdrop-blur">
           <span className="grid size-8 place-items-center rounded-full bg-brand-100 text-primary">
@@ -231,9 +277,9 @@ function AuthPage() {
         </div>
         <div
           aria-hidden="true"
-          className="absolute left-1/2 top-[54%] size-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/50 blur-2xl"
+          className="pointer-events-none absolute left-1/2 top-[54%] size-36 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-2xl sm:size-44"
         />
-        <HeroPlant className="absolute left-1/2 top-[54%] size-[170px] -translate-x-1/2 -translate-y-1/2" />
+        <HeroPlant className="absolute left-1/2 top-[54%] size-[128px] -translate-x-1/2 -translate-y-1/2 sm:size-[170px]" />
       </section>
 
       {/* Sheet */}
@@ -269,7 +315,7 @@ function AuthPage() {
               </button>
             </div>
           ) : view === "forgot" ? (
-            <form onSubmit={sendReset} className="space-y-3.5">
+            <form onSubmit={sendReset} noValidate className="space-y-3.5">
               <button
                 type="button"
                 onClick={() => setView("form")}
@@ -278,14 +324,21 @@ function AuthPage() {
                 <ArrowRight className="size-4" />
                 برگشت
               </button>
-              <Field label="ایمیل">
+              <Field label="ایمیل" error={errors["forgot-email"]} errorId="auth-forgot-email-error">
                 <input
+                  id="auth-forgot-email"
                   required
                   type="email"
                   dir="ltr"
+                  autoComplete="email"
+                  aria-invalid={Boolean(errors["forgot-email"])}
+                  aria-describedby={errors["forgot-email"] ? "auth-forgot-email-error" : undefined}
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={INPUT}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError("forgot-email");
+                  }}
+                  className={`${INPUT} ${errors["forgot-email"] ? "border-destructive/60" : ""}`}
                   placeholder="you@example.com"
                 />
               </Field>
@@ -334,7 +387,7 @@ function AuthPage() {
                           onClick={() =>
                             unavailable
                               ? toast.info("ورود با موبایل فعلاً غیرفعاله؛ به‌زودی می‌آد")
-                              : setMethod(m)
+                              : (setMethod(m), setErrors({}))
                           }
                           className={`flex items-center justify-center gap-1.5 rounded-xl py-2 text-[13px] font-semibold transition ${
                             unavailable
@@ -357,14 +410,17 @@ function AuthPage() {
               ) : null}
 
               {method === "email" ? (
-                <form onSubmit={handleEmailSubmit} className="space-y-3.5">
+                <form onSubmit={handleEmailSubmit} noValidate className="space-y-3.5">
                   {signupOpen && (
                     <div className="flex gap-4 text-[13px] font-semibold">
                       {(["login", "register"] as const).map((m) => (
                         <button
                           key={m}
                           type="button"
-                          onClick={() => setMode(m)}
+                          onClick={() => {
+                            setMode(m);
+                            setErrors({});
+                          }}
                           className={`border-b-2 pb-1 transition ${
                             mode === m
                               ? "border-primary text-foreground"
@@ -378,38 +434,58 @@ function AuthPage() {
                   )}
 
                   {mode === "register" && (
-                    <Field label="نام">
+                    <Field label="نام" error={errors.name} errorId="auth-name-error">
                       <input
+                        id="auth-name"
                         required
+                        autoComplete="name"
+                        aria-invalid={Boolean(errors.name)}
+                        aria-describedby={errors.name ? "auth-name-error" : undefined}
                         value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className={INPUT}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          setError("name");
+                        }}
+                        className={`${INPUT} ${errors.name ? "border-destructive/60" : ""}`}
                         placeholder="نام و نام خانوادگی"
                       />
                     </Field>
                   )}
 
-                  <Field label="ایمیل">
+                  <Field label="ایمیل" error={errors.email} errorId="auth-email-error">
                     <div className="relative">
-                      <Mail className="pointer-events-none absolute right-4 top-1/2 size-[18px] -translate-y-1/2 text-[#98A69D]" />
+                      <Mail className="pointer-events-none absolute right-4 top-1/2 size-[18px] -translate-y-1/2 text-[#728379]" />
                       <input
+                        id="auth-email"
                         required
                         type="email"
                         dir="ltr"
                         autoComplete="email"
+                        aria-invalid={Boolean(errors.email)}
+                        aria-describedby={errors.email ? "auth-email-error" : undefined}
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className={`${INPUT} pr-11`}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          setError("email");
+                        }}
+                        className={`${INPUT} pr-11 ${errors.email ? "border-destructive/60" : ""}`}
                         placeholder="you@example.com"
                       />
                     </div>
                   </Field>
 
-                  <Field label="رمز عبور">
+                  <Field label="رمز عبور" error={errors.password} errorId="auth-password-error">
                     <PasswordInput
+                      id="auth-password"
                       value={pw}
-                      onChange={setPw}
+                      onChange={(v) => {
+                        setPw(v);
+                        setError("password");
+                      }}
                       autoComplete={mode === "login" ? "current-password" : "new-password"}
+                      invalid={Boolean(errors.password)}
+                      describedBy={errors.password ? "auth-password-error" : undefined}
+                      placeholder={mode === "register" ? "حداقل ۶ کاراکتر" : "رمز عبورت"}
                     />
                   </Field>
 
@@ -445,17 +521,23 @@ function AuthPage() {
                   </button>
                 </form>
               ) : phone === null ? (
-                <form onSubmit={sendCode} className="space-y-3.5">
-                  <Field label="شمارهٔ موبایل">
+                <form onSubmit={sendCode} noValidate className="space-y-3.5">
+                  <Field label="شمارهٔ موبایل" error={errors.phone} errorId="auth-phone-error">
                     <input
+                      id="auth-phone"
                       required
                       type="tel"
                       inputMode="tel"
                       dir="ltr"
                       autoComplete="tel"
+                      aria-invalid={Boolean(errors.phone)}
+                      aria-describedby={errors.phone ? "auth-phone-error" : undefined}
                       value={phoneInput}
-                      onChange={(e) => setPhoneInput(e.target.value)}
-                      className={INPUT}
+                      onChange={(e) => {
+                        setPhoneInput(e.target.value);
+                        setError("phone");
+                      }}
+                      className={`${INPUT} ${errors.phone ? "border-destructive/60" : ""}`}
                       placeholder="09121234567"
                     />
                   </Field>
@@ -467,7 +549,7 @@ function AuthPage() {
                   </button>
                 </form>
               ) : (
-                <form onSubmit={verifyCode} className="space-y-3.5">
+                <form onSubmit={verifyCode} noValidate className="space-y-3.5">
                   <p className="text-sm leading-7">
                     کد پیامک‌شده به{" "}
                     <span dir="ltr" className="font-bold fa-num">
@@ -476,18 +558,33 @@ function AuthPage() {
                     رو وارد کن.
                   </p>
                   <input
+                    id="auth-code"
                     required
                     autoFocus
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     dir="ltr"
                     maxLength={8}
+                    aria-invalid={Boolean(errors.code)}
+                    aria-describedby={errors.code ? "auth-code-error" : undefined}
                     value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                    className={`${INPUT} text-center text-2xl font-bold tracking-[0.5em]`}
+                    onChange={(e) => {
+                      setCode(e.target.value);
+                      setError("code");
+                    }}
+                    className={`${INPUT} text-center text-2xl font-bold tracking-[0.5em] ${errors.code ? "border-destructive/60" : ""}`}
                     placeholder="------"
                     aria-label="کد ورود"
                   />
+                  {errors.code && (
+                    <p
+                      id="auth-code-error"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
+                    >
+                      {errors.code}
+                    </p>
+                  )}
                   <button disabled={loading} type="submit" className={PRIMARY}>
                     {loading ? "در حال بررسی..." : "ورود"}
                   </button>
@@ -519,28 +616,38 @@ function AuthPage() {
 }
 
 function PasswordInput({
+  id,
   value,
   onChange,
   autoComplete,
+  invalid,
+  describedBy,
+  placeholder,
 }: {
+  id?: string;
   value: string;
   onChange: (v: string) => void;
   autoComplete: string;
+  invalid?: boolean;
+  describedBy?: string;
+  placeholder?: string;
 }) {
   const [show, setShow] = useState(false);
   return (
     <div className="relative">
-      <Lock className="pointer-events-none absolute right-4 top-1/2 size-[18px] -translate-y-1/2 text-[#98A69D]" />
+      <Lock className="pointer-events-none absolute right-4 top-1/2 size-[18px] -translate-y-1/2 text-[#728379]" />
       <input
+        id={id}
         required
-        minLength={6}
         type={show ? "text" : "password"}
         dir="ltr"
         autoComplete={autoComplete}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`${INPUT} pl-11 pr-11 text-right`}
-        placeholder="حداقل ۶ کاراکتر"
+        className={`${INPUT} pl-11 pr-11 text-right ${invalid ? "border-destructive/60" : ""}`}
+        placeholder={placeholder ?? "رمز عبور"}
       />
       <button
         type="button"
@@ -554,11 +661,30 @@ function PasswordInput({
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({
+  label,
+  error,
+  errorId,
+  children,
+}: {
+  label: string;
+  error?: string;
+  errorId?: string;
+  children: React.ReactNode;
+}) {
   return (
     <label className="block">
       <span className="mb-2 block text-[13px] font-semibold">{label}</span>
       {children}
+      {error && (
+        <span
+          id={errorId}
+          role="alert"
+          className="mt-1.5 block text-xs font-medium text-destructive"
+        >
+          {error}
+        </span>
+      )}
     </label>
   );
 }

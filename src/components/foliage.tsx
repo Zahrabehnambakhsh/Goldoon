@@ -54,7 +54,10 @@ function Flower({ x, y, r, color }: { x: number; y: number; r: number; color: st
 
 export function Foliage() {
   return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+    <div
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-55"
+      aria-hidden="true"
+    >
       <svg
         viewBox="0 0 160 330"
         width="160"

@@ -1,17 +1,18 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { Droplet, CalendarDays } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Droplet, CalendarDays, Bell, ChevronLeft } from "lucide-react";
 import { BackButton, BigStat, IconBubble, Segmented } from "@/components/garden-ui";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { listPlants } from "@/lib/plants.functions";
 import { useWaterAction } from "@/lib/use-water";
 import { toFa, daysBetween } from "@/lib/fa";
 import { PlantIcon } from "@/components/flat-art";
+import { readNotifySettings } from "@/lib/notifications";
 
 export const Route = createFileRoute("/_authenticated/reminders")({
   head: () => ({
     meta: [
-      { title: "Goldoon" },
+      { title: "گلدون" },
       { name: "description", content: "برنامه آبیاری امروز و روزهای آینده." },
     ],
   }),
@@ -27,6 +28,8 @@ function Reminders() {
   const water = useWaterAction();
   const { data: plants } = useSuspenseQuery({ queryKey: ["plants"], queryFn: () => listPlants() });
   const [tab, setTab] = useState<"day" | "week">("day");
+  const [notifyEnabled, setNotifyEnabled] = useState(true);
+  useEffect(() => setNotifyEnabled(readNotifySettings().enabled), []);
   const today = new Date();
 
   const withLeft = plants.map((p) => ({
@@ -58,6 +61,25 @@ function Reminders() {
         />
       </header>
       <h1 className="mb-3.5 text-2xl font-extrabold">یادآورها</h1>
+
+      {dueToday.length > 0 && !notifyEnabled && (
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/notifications" })}
+          className="mb-3.5 flex w-full items-center gap-3 rounded-3xl border border-warn/40 bg-warn-soft p-3.5 text-right"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/80 text-warn-ink">
+            <Bell className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-warn-ink">یادآورها خاموشه</span>
+            <span className="mt-0.5 block text-xs leading-6 text-warn-ink">
+              برای اینکه آبیاری‌ها رو از دست ندی، اعلان روزانه رو روشن کن.
+            </span>
+          </span>
+          <ChevronLeft className="size-5 shrink-0 text-warn-ink" />
+        </button>
+      )}
 
       <div className="mb-3.5 grid grid-cols-2 gap-3">
         <div className="glass-card flex flex-col gap-3.5 rounded-3xl p-3.5">

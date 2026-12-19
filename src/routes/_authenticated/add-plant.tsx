@@ -10,7 +10,7 @@ import { createPlant } from "@/lib/plants.functions";
 export const Route = createFileRoute("/_authenticated/add-plant")({
   head: () => ({
     meta: [
-      { title: "Goldoon" },
+      { title: "گلدون" },
       { name: "description", content: "گیاه جدیدی به مجموعه‌ات اضافه کن." },
     ],
   }),

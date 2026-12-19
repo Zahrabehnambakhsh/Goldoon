@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Bell, BellOff, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { BackButton, IconBubble, Segmented } from "@/components/garden-ui";
+import { faTime } from "@/lib/fa";
 import {
   disablePush,
   enablePush,
@@ -15,10 +16,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/notifications")({
   head: () => ({
-    meta: [
-      { title: "Goldoon" },
-      { name: "description", content: "یادآور آبیاری روی همین دستگاه." },
-    ],
+    meta: [{ title: "گلدون" }, { name: "description", content: "یادآور آبیاری روی همین دستگاه." }],
   }),
   component: NotificationsPage,
 });
@@ -73,7 +71,7 @@ function NotificationsPage() {
   };
 
   const test = async () => {
-    const ok = await showNotification("Goldoon", "اعلان‌ها درست کار می‌کنن!");
+    const ok = await showNotification("گلدون", "اعلان‌ها درست کار می‌کنن!");
     if (!ok) toast.error("اول یادآور رو روشن کن");
   };
 
@@ -123,9 +121,15 @@ function NotificationsPage() {
           <IconBubble tone="peach">
             <Clock className="size-5" />
           </IconBubble>
-          <span className="flex-1 text-sm font-semibold">ساعت یادآوری</span>
+          <span className="flex-1 text-sm font-semibold">
+            ساعت یادآوری
+            <span className="mt-0.5 block text-xs font-medium text-muted-foreground fa-num">
+              {faTime(settings.time)}
+            </span>
+          </span>
           <input
             type="time"
+            lang="fa-IR"
             dir="ltr"
             value={settings.time}
             onChange={(e) => {

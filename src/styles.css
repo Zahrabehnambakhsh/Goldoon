@@ -51,6 +51,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 1rem;
 
   /* Light, flat botanical palette with frosted-glass surfaces */
@@ -84,7 +85,7 @@
   --secondary: #E4F3E7;
   --secondary-foreground: #23573A;
   --muted: #EDF2EC;
-  --muted-foreground: #7E8C83;
+  --muted-foreground: #5F7166;
   --accent: #E4F3E7;
   --accent-foreground: #23573A;
   --destructive: #D9534F;
@@ -98,10 +99,13 @@
 
 html {
   direction: rtl;
+  color-scheme: light;
+  background: var(--background);
 }
 
 body {
   font-family: var(--font-sans);
+  background-color: var(--background);
   background:
     radial-gradient(90% 50% at 85% 0%, #E2F3E6 0%, transparent 60%) fixed,
     radial-gradient(80% 50% at 0% 100%, #EEF0FA 0%, transparent 60%) fixed,
@@ -122,7 +126,7 @@ body {
 
 /* Frosted glass card used across the app */
 @utility glass-card {
-  background: rgba(255, 255, 255, 0.66);
+  background: rgba(255, 255, 255, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: var(--shadow-soft);
   backdrop-filter: blur(18px) saturate(160%);
@@ -143,7 +147,7 @@ body {
 }
 
 @utility glass-nav {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 8px 30px rgba(46, 90, 64, 0.12);
   backdrop-filter: blur(20px) saturate(170%);
@@ -152,4 +156,10 @@ body {
 
 @utility fa-num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Visible keyboard focus on interactive elements */
+:focus-visible {
+  outline: 3px solid rgba(58, 138, 92, 0.55);
+  outline-offset: 2px;
 }

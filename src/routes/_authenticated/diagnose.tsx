@@ -14,7 +14,7 @@ import { compressImage } from "@/lib/image";
 export const Route = createFileRoute("/_authenticated/diagnose")({
   head: () => ({
     meta: [
-      { title: "Goldoon" },
+      { title: "گلدون" },
       { name: "description", content: "با هوش مصنوعی گیاهت را تشخیص بده و سوال بپرس." },
     ],
   }),
@@ -29,6 +29,7 @@ function DiagnosePage() {
   const sendFn = useServerFn(sendChat);
   const historyFn = useServerFn(getChatHistory);
 
+  const [mode, setMode] = useState<"photo" | "chat">("photo");
   const [input, setInput] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -90,56 +91,59 @@ function DiagnosePage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col px-4 pt-[18px]">
+    <div className="flex min-h-[calc(100dvh-136px)] flex-col px-4 pt-[18px]">
       <header className="mb-5 flex items-center justify-between gap-3">
         <BackButton onClick={() => navigate({ to: "/home" })} />
         <Segmented
-          value="photo"
+          value={mode}
           options={[
             { value: "photo", label: "عکس" },
             { value: "chat", label: "گفتگو" },
           ]}
           onChange={(v) => {
-            if (v === "chat") inputRef.current?.focus();
+            setMode(v);
+            if (v === "chat") requestAnimationFrame(() => inputRef.current?.focus());
           }}
         />
       </header>
       <h1 className="mb-3.5 text-2xl font-extrabold">تشخیص هوشمند</h1>
 
       {/* Upload */}
-      <label className="mb-3.5 block cursor-pointer">
-        <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
-        <div className="relative grid h-[230px] place-items-center overflow-hidden rounded-[30px] hero-sand">
-          {image ? (
-            <img src={image} alt="گیاه" className="absolute inset-0 size-full object-cover" />
-          ) : (
-            <>
-              <Foliage />
-              <div className="absolute right-3.5 top-3.5 flex gap-1.5">
-                <span className="rounded-full bg-lilac px-2.5 py-0.5 text-[11px] font-medium">
-                  برگ
-                </span>
-                <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-medium">
-                  خاک
-                </span>
-                <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-[11px] font-medium text-warn-ink">
-                  آفت
-                </span>
-              </div>
-              <HeroPlant className="relative size-[150px]" />
-            </>
-          )}
-          <span className="absolute bottom-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white bg-white/80 px-4 py-2 text-[13px] font-semibold text-primary backdrop-blur">
-            <Camera className="size-4" />
-            {image ? "عکس دیگه" : "عکس گیاه را آپلود کن"}
-          </span>
-        </div>
-      </label>
+      {mode === "photo" && (
+        <label className="mb-3.5 block cursor-pointer">
+          <input type="file" accept="image/*" onChange={handleFile} className="hidden" />
+          <div className="relative grid h-[230px] place-items-center overflow-hidden rounded-[30px] hero-sand">
+            {image ? (
+              <img src={image} alt="گیاه" className="absolute inset-0 size-full object-cover" />
+            ) : (
+              <>
+                <Foliage />
+                <div className="absolute right-3.5 top-3.5 flex gap-1.5">
+                  <span className="rounded-full bg-lilac px-2.5 py-0.5 text-[11px] font-medium">
+                    برگ
+                  </span>
+                  <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-medium">
+                    خاک
+                  </span>
+                  <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-[11px] font-medium text-warn-ink">
+                    آفت
+                  </span>
+                </div>
+                <HeroPlant className="relative size-[150px]" />
+              </>
+            )}
+            <span className="absolute bottom-3.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-white bg-white/80 px-4 py-2 text-[13px] font-semibold text-primary backdrop-blur">
+              <Camera className="size-4" />
+              {image ? "عکس دیگه" : "عکس گیاه را آپلود کن"}
+            </span>
+          </div>
+        </label>
+      )}
 
       {/* Chat */}
       <div
         ref={scrollRef}
-        className="glass-card mb-3 flex max-h-[42vh] min-h-[150px] flex-1 flex-col gap-2.5 overflow-y-auto rounded-[30px] p-3.5"
+        className={`glass-card mb-3 flex min-h-[150px] flex-1 flex-col gap-2.5 overflow-y-auto rounded-[30px] p-3.5 ${mode === "photo" ? "max-h-[42vh]" : ""}`}
       >
         {messages.length === 0 && !sending && (
           <p className="m-auto text-center text-sm text-muted-foreground">

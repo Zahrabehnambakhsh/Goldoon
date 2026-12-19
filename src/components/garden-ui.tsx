@@ -15,7 +15,7 @@ export function SquareButton({
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="glass-card grid size-[46px] place-items-center rounded-2xl text-foreground"
+      className="glass-card relative grid size-[46px] place-items-center rounded-2xl text-foreground"
     >
       {children}
     </button>
@@ -46,6 +46,7 @@ export function Segmented<T extends string>({
           key={o.value}
           type="button"
           onClick={() => onChange?.(o.value)}
+          aria-pressed={value === o.value}
           className={`rounded-xl px-4 py-2 text-[13px] font-semibold transition ${
             value === o.value ? "bg-primary text-primary-foreground" : "text-foreground"
           }`}
